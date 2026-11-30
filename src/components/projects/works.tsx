@@ -4,21 +4,23 @@ import { useEffect, useState } from "react";
 import { ObjectLabel } from "./object-label";
 import type { Px, SizeVars } from "./project-stage";
 
-// The five device photos are exported at the same scale as each other. One
-// factor maps them onto the stage: Tempo stands at 85% of Arena Frame's height
-// (1178px), so every device's native size is multiplied by K.
+// The five device photos are exported at the same scale as each other, each
+// with a drop shadow below so their bases line up with the other objects. One
+// factor maps them onto the stage: Tempo's body (772px tall in its image,
+// excluding the shadow) stands at 85% of Arena Frame's height (1178px), so
+// every image's size — shadow included — is multiplied by K.
 const ARENA_FRAME_PX_H = 1178;
-const TEMPO_NATIVE_H = 1482;
-const K = (0.85 * ARENA_FRAME_PX_H) / TEMPO_NATIVE_H;
+const TEMPO_BODY_H = 772;
+const K = (0.85 * ARENA_FRAME_PX_H) / TEMPO_BODY_H;
 
 const scaled = (w: number, h: number): Px => ({ w: w * K, h: h * K });
 
 const DEVICES = [
-  { key: "tempo", name: "Tempo", px: scaled(1286, 1482) },
-  { key: "oracle", name: "Oracle", px: scaled(1365, 1924) },
-  { key: "pioneer", name: "Pioneer", px: scaled(2602, 1131) },
-  { key: "candle", name: "Candle", px: scaled(2969, 1355) },
-  { key: "session", name: "Session", px: scaled(1361, 1507) },
+  { key: "tempo", name: "Tempo", px: scaled(719, 943) },
+  { key: "oracle", name: "Oracle", px: scaled(779, 1169) },
+  { key: "pioneer", name: "Pioneer", px: scaled(1407, 762) },
+  { key: "candle", name: "Candle", px: scaled(1622, 891) },
+  { key: "session", name: "Session", px: scaled(719, 902) },
 ];
 
 export const WORKS_DEFAULT_PX = DEVICES[0].px;

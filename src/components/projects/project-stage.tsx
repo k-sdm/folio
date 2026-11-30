@@ -30,6 +30,9 @@ type Project = {
 // already to scale with each other, so we size every object from its real pixel
 // dimensions. Add a project here and it slots into the row.
 const PROJECTS: Project[] = [
+  // Works shows one of five inanimate devices at random and sizes itself to the
+  // chosen image via sizeVars; px here is just the default (Tempo).
+  { key: "works", name: "Works", year: "2026", Component: Works, href: "https://inanimate.tech/", external: true, px: WORKS_DEFAULT_PX },
   // Vase footprint uses its reference rectangle (637 wide), not the full image
   // width, so the transparent side padding doesn't make the gaps uneven.
   { key: "sky-vase", name: "Sky Vase", year: "2026", Component: SkyVase, href: "/sky-vase", px: { w: 637, h: 2267 } },
@@ -37,9 +40,6 @@ const PROJECTS: Project[] = [
   { key: "journey", name: "Journey", year: "2024", Component: Journey, href: "/journey", px: { w: 723, h: 1186 } },
   // Stereophones handles its own navigation (knob drag vs. click), so no link.
   { key: "stereophones", name: "Stereophones", year: "2023", Component: Stereophones, px: { w: 1580, h: 1798 } },
-  // Works shows one of five inanimate devices at random and sizes itself to the
-  // chosen image via sizeVars; px here is just the default (Tempo).
-  { key: "works", name: "Works", year: "2026", Component: Works, href: "https://inanimate.tech/", external: true, px: WORKS_DEFAULT_PX },
 ];
 
 // Desktop: the tallest object fills the viewport below the 96px header.
@@ -92,7 +92,7 @@ export function ProjectStage() {
   return (
     <div
       ref={scrollRef}
-      className="flex h-full flex-col items-center gap-10 overflow-y-auto pt-2 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-row md:items-end md:gap-16 md:overflow-x-auto md:overflow-y-hidden md:py-0 md:pl-[calc((100dvh_-_96px)_*_134_/_2267)]"
+      className="flex h-full flex-col items-center gap-10 overflow-y-auto pt-2 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-row md:items-end md:gap-16 md:overflow-x-auto md:overflow-y-hidden md:py-0"
       style={{ scrollSnapType: "x proximity" }}
     >
       {PROJECTS.map((p, idx) => {

@@ -6,11 +6,12 @@ import type { Px, SizeVars } from "./project-stage";
 
 // The five device photos are exported at the same scale as each other, each
 // with a drop shadow below. One factor maps them onto the stage: Tempo's body
-// (772px tall in its image, excluding the shadow) stands at 85% of Arena
-// Frame's height (1178px), so every image's size is multiplied by K.
+// (772px tall in its image, excluding the shadow) stands at 76.5% of Arena
+// Frame's height (1178px; 85%, then 10% smaller), so every image's size is
+// multiplied by K.
 const ARENA_FRAME_PX_H = 1178;
 const TEMPO_BODY_H = 772;
-const K = (0.85 * ARENA_FRAME_PX_H) / TEMPO_BODY_H;
+const K = (0.85 * 0.9 * ARENA_FRAME_PX_H) / TEMPO_BODY_H;
 
 // The stage bottom-aligns footprints. Arena Frame and Journey bodies sit ~155
 // stage-px above their footprint bottom (the rest is shadow); these photos carry

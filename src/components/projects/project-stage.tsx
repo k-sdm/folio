@@ -7,6 +7,7 @@ import { ArenaFrame } from "./arena-frame";
 import { Journey } from "./journey";
 import { Stereophones } from "./stereophones";
 import { Works, WORKS_DEFAULT_PX } from "./works";
+import { A0Speaker, A0_SPEAKER_PX } from "./a0-speaker";
 
 export type Px = { w: number; h: number };
 /** Maps an object's pixel size to the stage's CSS size vars (see sizeVars). */
@@ -38,6 +39,8 @@ const PROJECTS: Project[] = [
   { key: "sky-vase", name: "Sky Vase", year: "2026", Component: SkyVase, href: "/sky-vase", px: { w: 637, h: 2267 } },
   { key: "arena-frame", name: "Arena Frame", year: "2026", Component: ArenaFrame, href: "/arena-frame", px: { w: 833, h: 1178 } },
   { key: "journey", name: "Journey", year: "2024", Component: Journey, href: "/journey", px: { w: 723, h: 1186 } },
+  // A0 speakers spans the full stage height; unlinked.
+  { key: "a0-speaker", name: "A0 speakers", year: "2023", Component: A0Speaker, px: A0_SPEAKER_PX },
   // Stereophones handles its own navigation (knob drag vs. click), so no link.
   { key: "stereophones", name: "Stereophones", year: "2023", Component: Stereophones, px: { w: 1580, h: 1798 } },
 ];
@@ -92,7 +95,7 @@ export function ProjectStage() {
   return (
     <div
       ref={scrollRef}
-      className="flex h-full flex-col items-center gap-10 overflow-y-auto pt-2 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-row md:items-end md:gap-16 md:overflow-x-auto md:overflow-y-hidden md:py-0"
+      className="flex h-full flex-col items-center gap-10 overflow-y-auto pt-2 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-row md:items-end md:gap-16 md:overflow-x-auto md:overflow-y-hidden md:pt-24 md:pb-0"
       style={{ scrollSnapType: "x proximity" }}
     >
       {PROJECTS.map((p, idx) => {

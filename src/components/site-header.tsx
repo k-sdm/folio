@@ -7,11 +7,19 @@ import Link from "next/link";
  * Both vectors share one scale derived from --name-h (NAME 2215×114, logo
  * 134×146). It auto-fits to the available width: mobile fills the row; desktop
  * caps larger (40.5px ≈ +50%) and accounts for the wider md padding.
+ *
+ * `overlay` (home): on desktop the header floats transparently over the stage,
+ * so a tall object (A0 speakers) can run up behind it to the top of the page.
+ * Only the two links take pointer events; the rest passes through to the stage.
  */
-export function SiteHeader({ href }: { href: string }) {
+export function SiteHeader({ href, overlay = false }: { href: string; overlay?: boolean }) {
   const label = href === "/" ? "Home" : "About";
   return (
-    <header className="sticky top-0 z-50 flex items-start bg-background px-[9px] py-[9px] md:h-24 md:px-6 md:pt-6 md:pb-0">
+    <header
+      className={`sticky top-0 z-50 flex items-start bg-background px-[9px] py-[9px] md:h-24 md:px-6 md:pt-6 md:pb-0 ${
+        overlay ? "md:pointer-events-none md:absolute md:inset-x-0 md:bg-transparent [&_a]:pointer-events-auto" : ""
+      }`}
+    >
       <div className="flex w-full items-start justify-between gap-[9px] md:gap-3 [--name-h:calc((100vw_-_27px)_/_20.61)] md:[--name-h:min(40.5px,calc((100vw_-_108px)_/_21))]">
         <h1 className="shrink-0">
           <Link href={href} className="contents">

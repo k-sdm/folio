@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { ObjectLabel } from "./object-label";
 import type { Px, SizeVars } from "./project-stage";
 
@@ -18,20 +18,82 @@ const K = (0.85 * ARENA_FRAME_PX_H) / TEMPO_BODY_H;
 // height. The trimmed shadow just overhangs the footprint.
 const BODY_GAP = 155;
 
-type Device = { key: string; name: string; full: Px; px: Px };
-
-// w × h: image size; pad: px between the body's base and the image bottom.
-const device = (key: string, name: string, w: number, h: number, pad: number): Device => {
-  const full = { w: w * K, h: h * K };
-  return { key, name, full, px: { w: full.w, h: full.h - (pad * K - BODY_GAP) } };
+/**
+ * A looping screen video laid over the photo. x/y/w/h are the screen's box in
+ * the photo's own pixels (from the *-screens.png masks). Videos are pre-cropped
+ * to their box's aspect, except where `fit: "contain"` letterboxes onto `bg`.
+ */
+type Screen = {
+  src: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  round?: boolean;
+  fit?: "fill" | "contain";
+  bg?: string;
 };
 
+type Device = {
+  key: string;
+  name: string;
+  img: Px; // photo size in its own pixels
+  full: Px; // photo size on the stage
+  px: Px; // stage footprint (shadow trimmed)
+  screens: Screen[];
+};
+
+// w × h: image size; pad: px between the body's base and the image bottom.
+const device = (
+  key: string,
+  name: string,
+  w: number,
+  h: number,
+  pad: number,
+  screens: Screen[],
+): Device => {
+  const full = { w: w * K, h: h * K };
+  return { key, name, img: { w, h }, full, px: { w: full.w, h: full.h - (pad * K - BODY_GAP) }, screens };
+};
+
+const V = "/videos/works";
 const DEVICES = [
-  device("tempo", "Tempo", 719, 943, 155),
-  device("oracle", "Oracle", 779, 1169, 148),
-  device("pioneer", "Pioneer", 1407, 762, 155),
-  device("candle", "Candle", 1622, 891, 153),
-  device("session", "Session", 719, 902, 155),
+  device("tempo", "Tempo", 719, 943, 155, [
+    { src: `${V}/tempo.webm`, x: 174, y: 193, w: 367, h: 367, round: true },
+  ]),
+  device("oracle", "Oracle", 779, 1169, 148, [
+    { src: `${V}/oracle-eye.webm`, x: 310, y: 283, w: 156, h: 155 },
+    // 2:1 clip in a ~1.76:1 screen: letterbox onto the clip's own blue.
+    { src: `${V}/oracle-mouth.webm`, x: 172, y: 522, w: 434, h: 247, fit: "contain", bg: "rgb(26, 61, 214)" },
+  ]),
+  device("pioneer", "Pioneer", 1407, 762, 155, [
+    { src: `${V}/pioneer.webm`, x: 312, y: 197, w: 791, h: 165 },
+  ]),
+  device(
+    "candle",
+    "Candle",
+    1622,
+    891,
+    153,
+    // Seven e-paper panels, split from one clip and recoloured to the paper tone.
+    [
+      [69, 117, 338],
+      [287, 121, 334],
+      [505, 122, 333],
+      [723, 122, 333],
+      [938, 122, 333],
+      [1153, 122, 333],
+      [1368, 124, 333],
+    ].map(([x, y, h], i) => ({ src: `${V}/candle-p${i + 1}.webm`, x, y, w: 166, h })),
+  ),
+  // Session's key screens are tilted; each clip is pre-warped into its quad
+  // (black outside, matching the key bezel). The gauge is the photo, with a
+  // drawn needle on top (SessionNeedle).
+  device("session", "Session", 719, 902, 155, [
+    { src: `${V}/session-key1.webm`, x: 127, y: 524, w: 104, h: 36 },
+    { src: `${V}/session-key2.webm`, x: 295, y: 524, w: 104, h: 36 },
+    { src: `${V}/session-key3.webm`, x: 463, y: 524, w: 104, h: 36 },
+  ]),
 ];
 
 export const WORKS_DEFAULT_PX = DEVICES[0].px;
@@ -73,6 +135,8 @@ export function Works({
 }) {
   const [index, setIndex] = useState<number | null>(null);
   const [hovered, setHovered] = useState(false);
+  // Session's needle follows the first key clip's clock (both are 90 s loops).
+  const sessionClock = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     setIndex(pickDevice());
@@ -102,7 +166,31 @@ export function Works({
             draggable={false}
             className="absolute inset-0 h-full w-full"
           />
+          {dev.screens.map((s, i) => (
+            <video
+              key={s.src}
+              ref={dev.key === "session" && i === 0 ? sessionClock : undefined}
+              src={s.src}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-hidden
+              className="pointer-events-none absolute"
+              style={{
+                left: pct(s.x, dev.img.w),
+                top: pct(s.y, dev.img.h),
+                width: pct(s.w, dev.img.w),
+                height: pct(s.h, dev.img.h),
+                objectFit: s.fit ?? "fill",
+                background: s.bg,
+                borderRadius: s.round ? "50%" : undefined,
+              }}
+            />
+          ))}
           {dev.key === "tempo" && <TempoHands />}
+          {dev.key === "session" && <SessionNeedle clock={sessionClock} />}
         </div>
       )}
       <ObjectLabel name={name} year={year} show={hovered} className="bottom-[110%]" />
@@ -193,4 +281,99 @@ function TempoHands() {
     </>
   );
   /* eslint-enable @next/next/no-img-element */
+}
+
+// --- Session: drawn gauge needle ---------------------------------------------
+// The photographed needle is removed from session.webp. This one is drawn in
+// the photo's pixel space and driven by the demo's needle log
+// (session-needle.json, 15 fps over the 90 s loop): per frame, the needle's
+// angle (° clockwise from vertical, ×100) and length (px, ×10) about pivot N,
+// already mapped from the clip's flat dial onto the photographed (perspective)
+// dial. It's clipped to the gauge window, so its base hides below the window
+// edge like the real one.
+const SESSION_IMG = { w: 719, h: 902 };
+const NEEDLE_PIVOT = { x: 347.5, y: 374.5 };
+const NEEDLE_RED = [0.706, 0.843]; // red sleeve, as fractions of the length
+const GAUGE_WINDOW = "545,154 166,157 161,333 545,333";
+
+function SessionNeedle({ clock }: { clock: RefObject<HTMLVideoElement | null> }) {
+  const g = useRef<SVGGElement>(null);
+  const body = useRef<SVGRectElement>(null);
+  const red = useRef<SVGRectElement>(null);
+
+  useEffect(() => {
+    let data: { fps: number; a: number[]; l: number[] } | null = null;
+    let raf = 0;
+    let alive = true;
+    fetch(`${V}/session-needle.json`)
+      .then((r) => r.json())
+      .then((d) => {
+        data = d;
+      })
+      .catch(() => {});
+    const tick = () => {
+      if (!alive) return;
+      const v = clock.current;
+      if (data && v && g.current && body.current && red.current) {
+        const n = data.a.length;
+        const f = (v.currentTime * data.fps) % n;
+        const i = Math.floor(f);
+        const j = (i + 1) % n;
+        const t = f - i;
+        const ang = (data.a[i] + (data.a[j] - data.a[i]) * t) / 100;
+        const len = (data.l[i] + (data.l[j] - data.l[i]) * t) / 10;
+        g.current.setAttribute("transform", `rotate(${ang} ${NEEDLE_PIVOT.x} ${NEEDLE_PIVOT.y})`);
+        body.current.setAttribute("y", String(NEEDLE_PIVOT.y - len));
+        body.current.setAttribute("height", String(len));
+        red.current.setAttribute("y", String(NEEDLE_PIVOT.y - len * NEEDLE_RED[1]));
+        red.current.setAttribute("height", String(len * (NEEDLE_RED[1] - NEEDLE_RED[0])));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+    };
+  }, [clock]);
+
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      viewBox={`0 0 ${SESSION_IMG.w} ${SESSION_IMG.h}`}
+      aria-hidden
+    >
+      <defs>
+        <clipPath id="session-gauge-window">
+          <polygon points={GAUGE_WINDOW} />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#session-gauge-window)">
+        <g ref={g}>
+          {/* clear plastic body with faint edges, and the red sleeve */}
+          <rect
+            ref={body}
+            x={NEEDLE_PIVOT.x - 2.75}
+            y={NEEDLE_PIVOT.y}
+            width={5.5}
+            height={0}
+            fill="#fff"
+            fillOpacity={0.55}
+            stroke="#000"
+            strokeOpacity={0.18}
+            strokeWidth={0.6}
+          />
+          <rect
+            ref={red}
+            x={NEEDLE_PIVOT.x - 4}
+            y={NEEDLE_PIVOT.y}
+            width={8}
+            height={0}
+            fill="rgb(200, 66, 62)"
+            fillOpacity={0.9}
+          />
+        </g>
+      </g>
+    </svg>
+  );
 }

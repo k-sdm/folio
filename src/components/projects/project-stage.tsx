@@ -6,8 +6,13 @@ import { SkyVase } from "./sky-vase";
 import { ArenaFrame } from "./arena-frame";
 import { Journey } from "./journey";
 import { Stereophones } from "./stereophones";
+import { Works, WORKS_DEFAULT_PX } from "./works";
 
-type ObjectProps = { name: string; year: string };
+export type Px = { w: number; h: number };
+/** Maps an object's pixel size to the stage's CSS size vars (see sizeVars). */
+export type SizeVars = (px: Px) => CSSProperties;
+
+type ObjectProps = { name: string; year: string; sizeVars?: SizeVars };
 
 type Project = {
   key: string;
@@ -32,6 +37,9 @@ const PROJECTS: Project[] = [
   { key: "journey", name: "Journey", year: "2024", Component: Journey, href: "/journey", px: { w: 723, h: 1186 } },
   // Stereophones handles its own navigation (knob drag vs. click), so no link.
   { key: "stereophones", name: "Stereophones", year: "2023", Component: Stereophones, px: { w: 1580, h: 1798 } },
+  // Works shows one of five inanimate devices at random and sizes itself to the
+  // chosen image via sizeVars; px here is just the default (Tempo).
+  { key: "works", name: "Works", year: "2026", Component: Works, href: "https://inanimate.tech/", external: true, px: WORKS_DEFAULT_PX },
 ];
 
 // Desktop: the tallest object fills the viewport below the 96px header.
@@ -42,6 +50,15 @@ const MAX_PX_H = Math.max(...PROJECTS.map((p) => p.px.h));
 const MOBILE_BASELINE_PX_W =
   PROJECTS.find((p) => p.key === "stereophones")?.px.w ??
   Math.max(...PROJECTS.map((p) => p.px.w));
+
+// Mobile: scale by pixel-width ratio against stereophones-at-full-width, capped
+// at the content width so objects wider than Stereophones don't overflow.
+// Desktop: scale by pixel-height ratio against the reference height.
+const sizeVars: SizeVars = (px) =>
+  ({
+    "--obj-mobile-w": `min(calc((100vw - 48px) * ${px.w} / ${MOBILE_BASELINE_PX_W}), calc(100vw - 48px))`,
+    "--obj-desktop-h": `calc(${DESKTOP_REF} * ${(px.h / MAX_PX_H).toFixed(4)})`,
+  }) as CSSProperties;
 
 export function ProjectStage() {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -79,11 +96,7 @@ export function ProjectStage() {
       style={{ scrollSnapType: "x proximity" }}
     >
       {PROJECTS.map((p, idx) => {
-        // Mobile: scale by pixel-width ratio against stereophones-at-full-width.
-        // Desktop: scale by pixel-height ratio against the reference height.
-        const mobileW = `calc((100vw - 48px) * ${p.px.w} / ${MOBILE_BASELINE_PX_W})`;
-        const desktopH = `calc(${DESKTOP_REF} * ${(p.px.h / MAX_PX_H).toFixed(4)})`;
-        const node = <p.Component name={p.name} year={p.year} />;
+        const node = <p.Component name={p.name} year={p.year} sizeVars={sizeVars} />;
         return (
           <div
             key={p.key}
@@ -92,8 +105,7 @@ export function ProjectStage() {
             } ${shown ? "opacity-100" : "opacity-0"}`}
             style={
               {
-                "--obj-mobile-w": mobileW,
-                "--obj-desktop-h": desktopH,
+                ...sizeVars(p.px),
                 scrollSnapAlign: "center",
                 transitionDelay: shown ? `${idx * 300}ms` : "0ms",
               } as CSSProperties

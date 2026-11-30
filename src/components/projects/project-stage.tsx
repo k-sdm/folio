@@ -39,10 +39,10 @@ const PROJECTS: Project[] = [
   { key: "sky-vase", name: "Sky Vase", year: "2026", Component: SkyVase, href: "/sky-vase", px: { w: 637, h: 2267 } },
   { key: "arena-frame", name: "Arena Frame", year: "2026", Component: ArenaFrame, href: "/arena-frame", px: { w: 833, h: 1178 } },
   { key: "journey", name: "Journey", year: "2024", Component: Journey, href: "/journey", px: { w: 723, h: 1186 } },
-  // A0 speakers spans the full stage height; unlinked.
-  { key: "a0-speaker", name: "A0 speakers", year: "2023", Component: A0Speaker, px: A0_SPEAKER_PX },
   // Stereophones handles its own navigation (knob drag vs. click), so no link.
   { key: "stereophones", name: "Stereophones", year: "2023", Component: Stereophones, px: { w: 1580, h: 1798 } },
+  // A0 speakers spans the full stage height; unlinked.
+  { key: "a0-speaker", name: "A0 speakers", year: "2023", Component: A0Speaker, px: A0_SPEAKER_PX },
 ];
 
 // Desktop: the tallest object fills the viewport below the 96px header.

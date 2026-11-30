@@ -67,7 +67,8 @@ const DEVICES = [
     { src: `${V}/oracle-mouth.webm`, x: 172, y: 522, w: 434, h: 247, fit: "contain", bg: "rgb(26, 61, 214)" },
   ]),
   device("pioneer", "Pioneer", 1407, 762, 155, [
-    { src: `${V}/pioneer.webm`, x: 312, y: 197, w: 791, h: 165 },
+    // Mask box (312, 197, 791 × 165) scaled up 2% about its centre.
+    { src: `${V}/pioneer.webm`, x: 304.09, y: 195.35, w: 806.82, h: 168.3 },
   ]),
   device(
     "candle",
